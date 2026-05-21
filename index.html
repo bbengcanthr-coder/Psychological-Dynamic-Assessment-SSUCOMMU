@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychological Dynamic Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a1a;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --bg-color: #ffffff;
+            --border-color: #e0e0e0;
+            --hover-bg: #f9f9f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            padding: 40px 20px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #333333;
+        }
+
+        /* Quiz UI */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background-color: var(--border-color);
+            border-radius: 2px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 400;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: var(--hover-bg);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        /* Result UI */
+        .result-title {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 40px;
+        }
+
+        .gradient-bar-container {
+            position: relative;
+            width: 100%;
+            height: 24px;
+            border-radius: 12px;
+            background: linear-gradient(to right, #4caf50, #ffeb3b, #ff9800, #f44336, #000000);
+            margin-bottom: 50px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .indicator {
+            position: absolute;
+            top: -10px;
+            width: 4px;
+            height: 44px;
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: left 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+
+        .indicator::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 6px 6px 0 6px;
+            border-style: solid;
+            border-color: #333333 transparent transparent transparent;
+        }
+
+        .level-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-card {
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .result-level-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .result-desc {
+            font-size: 15px;
+            color: var(--text-muted);
+            text-align: left;
+        }
+
+        .restart-container {
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 30px 16px; }
+            h1 { font-size: 24px; }
+            .question-text { font-size: 18px; }
+            .option-btn { font-size: 14px; padding: 14px 16px; }
+            .level-labels { font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <h1>Psychological Dynamic Assessment SSUCOMMU</h1>
+        <p>แบบประเมินทางจิตวิทยาเพื่อวิเคราะห์โครงสร้างพฤติกรรม รสนิยมส่วนบุคคล และความต้องการเชิงอำนาจในความสัมพันธ์ (Dynamics & Boundaries) แบบสอบถามนี้ประกอบด้วย 20 คำถามเชิงลึก โปรดตอบตามความรู้สึกที่แท้จริงของคุณเพื่อผลลัพธ์ที่แม่นยำ</p>
+        <button class="btn" onclick="startQuiz()">เริ่มต้นแบบประเมิน</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="quiz-header">
+            <span id="question-number">คำถามที่ 1 / 20</span>
+        </div>
+        <div id="question-text" class="question-text"></div>
+        <div id="options-container" class="options-container">
+            <!-- Options injected by JS -->
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <h2 class="result-title">ผลการวิเคราะห์โครงสร้างความสัมพันธ์ของคุณ</h2>
+        
+        <div class="gradient-bar-container">
+            <div id="result-indicator" class="indicator" style="left: 0%;"></div>
+        </div>
+        <div class="level-labels">
+            <span>Vanilla</span>
+            <span>Light</span>
+            <span>Moderate</span>
+            <span>Heavy</span>
+            <span>Extreme</span>
+        </div>
+
+        <div class="result-card">
+            <div id="result-level-name" class="result-level-name"></div>
+            <div id="result-desc" class="result-desc"></div>
+        </div>
+
+        <div class="restart-container">
+            <button class="btn" onclick="location.reload()">ทำแบบประเมินอีกครั้ง</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "ในบริบทของความสัมพันธ์ คุณมีทัศนคติต่อการตัดสินใจร่วมกันอย่างไร",
+            options: [
+                { text: "ต้องการความเท่าเทียม การหารือร่วมกันคือสิ่งสำคัญที่สุด", score: 0 },
+                { text: "ยินดีโอนอ่อนผ่อนตามบ้างในบางสถานการณ์เพื่อความสบายใจ", score: 1 },
+                { text: "รู้สึกพึงพอใจเมื่อมีฝ่ายใดฝ่ายหนึ่งเป็นผู้นำอย่างชัดเจน", score: 2 },
+                { text: "ปรารถนาที่จะเป็นผู้ควบคุมเบ็ดเสร็จ หรือเป็นผู้รับคำสั่งอย่างสมบูรณ์", score: 3 }
+            ]
+        },
+        {
+            q: "คุณตอบสนองต่อแนวคิดของการ 'ถูกสั่งการ' หรือ 'ออกคำสั่ง' ในพื้นที่ส่วนตัวอย่างไร",
+            options: [
+                { text: "รู้สึกอึดอัดและมองว่าเป็นการก้าวก่ายสิทธิส่วนบุคคล", score: 0 },
+                { text: "ยอมรับได้หากเป็นเพียงการหยอกล้อเพื่อสร้างบรรยากาศ", score: 1 },
+                { text: "รู้สึกมีอารมณ์ร่วมและให้ความสนใจกับโครงสร้างอำนาจที่ชัดเจน", score: 2 },
+                { text: "ถือเป็นความต้องการขั้นพื้นฐานในการสร้างความเชื่อมโยงทางจิตใจ", score: 3 }
+            ]
+        },
+        {
+            q: "ความเจ็บปวดทางกาย (Physical Sensation) ในบริบทของความใกล้ชิด มีความหมายกับคุณอย่างไร",
+            options: [
+                { text: "เป็นสิ่งที่ต้องหลีกเลี่ยงโดยสิ้นเชิง", score: 0 },
+                { text: "อาจยอมรับได้ในระดับผิวเผินหากเกิดจากความไม่ตั้งใจ", score: 1 },
+                { text: "มองว่าเป็นกลไกหนึ่งในการกระตุ้นประสาทสัมผัสเมื่ออยู่ภายใต้ข้อตกลง", score: 2 },
+                { text: "เป็นปัจจัยสำคัญที่ขาดไม่ได้ในการบรรลุความพึงพอใจสูงสุด", score: 3 }
+            ]
+        },
+        {
+            q: "คุณให้ความสำคัญกับ 'กฎเกณฑ์และระเบียบวินัย' ภายในความสัมพันธ์ระดับใด",
+            options: [
+                { text: "ชอบความเป็นธรรมชาติและไม่ต้องการกรอบบังคับใดๆ", score: 0 },
+                { text: "มีการตั้งกติการ่วมกันอย่างหลวมๆ และยืดหยุ่นได้", score: 1 },
+                { text: "ต้องการกฎเกณฑ์ที่ชัดเจนพร้อมบทลงโทษเชิงสัญลักษณ์เมื่อฝ่าฝืน", score: 2 },
+                { text: "ต้องการโครงสร้างระเบียบวินัยที่เข้มงวดและมีผลลัพธ์ที่จริงจัง", score: 3 }
+            ]
+        },
+        {
+            q: "เมื่อกล่าวถึงการถูกจำกัดอิสรภาพทางกาย (Physical Restraint) คุณรู้สึกอย่างไร",
+            options: [
+                { text: "ทำให้เกิดความวิตกกังวลและต้องการปฏิเสธทันที", score: 0 },
+                { text: "อาจรู้สึกท้าทายเล็กน้อยแต่ยังต้องการควบคุมสถานการณ์ได้", score: 1 },
+                { text: "รู้สึกปลอดภัยและเร้าใจเมื่อถูกลดทอนความสามารถในการเคลื่อนไหว", score: 2 },
+                { text: "โหยหาสภาวะการไร้ทางสู้ หรือต้องการพันธนาการอีกฝ่ายอย่างสมบูรณ์แบบ", score: 3 }
+            ]
+        },
+        {
+            q: "นิยามคำว่า 'ความยินยอม' (Consent) สำหรับคุณ ควรดำเนินไปในรูปแบบใด",
+            options: [
+                { text: "อาศัยสัญชาตญาณและการอ่านภาษากายตามสถานการณ์", score: 0 },
+                { text: "การพูดคุยสื่อสารกันโดยทั่วไปก่อนเริ่มกิจกรรม", score: 1 },
+                { text: "ต้องมีการกำหนดขอบเขตและคำสัญญาณปลอดภัย (Safe word) เสมอ", score: 2 },
+                { text: "การเจรจาเชิงลึกหรือมีสัญญาที่กำหนดเงื่อนไขทางจิตวิทยาอย่างครอบคลุม", score: 3 }
+            ]
+        },
+        {
+            q: "การสวมบทบาท (Roleplay) ที่มีความเหลื่อมล้ำทางสถานะ มีผลต่อสภาพจิตใจคุณอย่างไร",
+            options: [
+                { text: "รู้สึกไม่เป็นธรรมชาติและขัดต่อตัวตนที่แท้จริง", score: 0 },
+                { text: "เป็นเพียงกิจกรรมนันทนาการเพื่อเปลี่ยนบรรยากาศชั่วคราว", score: 1 },
+                { text: "สามารถเข้าถึงบทบาทและสัมผัสได้ถึงการเปลี่ยนแปลงของอำนาจอย่างแท้จริง", score: 2 },
+                { text: "รู้สึกว่าสถานะสมมตินั้นสะท้อนตัวตนภายในได้ชัดเจนกว่าชีวิตปกติ", score: 3 }
+            ]
+        },
+        {
+            q: "ระดับความไว้วางใจในการมอบความปลอดภัยทางสรีระของคุณให้อีกบุคคลหนึ่ง",
+            options: [
+                { text: "ตนเองต้องเป็นผู้รับผิดชอบความปลอดภัยของตนเองในทุกกรณี", score: 0 },
+                { text: "มีความไว้วางใจในระดับมาตรฐานของคนใกล้ชิดทั่วไป", score: 1 },
+                { text: "กล้าที่จะมอบความควบคุมร่างกายบางส่วนให้อีกฝ่ายดูแลตามเงื่อนไข", score: 2 },
+                { text: "พร้อมมอบสิทธิ์ขาดในความปลอดภัยและสวัสดิภาพของตนเองอย่างเต็มใจ", score: 3 }
+            ]
+        },
+        {
+            q: "มุมมองเกี่ยวกับการทิ้งร่องรอยบนร่างกาย (Marks/Bruises)",
+            options: [
+                { text: "ไม่พึงประสงค์ให้มีร่องรอยใดๆ เกิดขึ้น", score: 0 },
+                { text: "ยอมรับรอยสัมผัสเล็กน้อยที่สามารถเลือนหายได้ในเวลาสั้นๆ", score: 1 },
+                { text: "มองว่าเป็นสัญลักษณ์ของการครอบครองที่น่าภาคภูมิใจ", score: 2 },
+                { text: "ปรารถนาร่องรอยที่ชัดเจน ลึกซึ้ง และเกิดจากการกระทำที่รุนแรง", score: 3 }
+            ]
+        },
+        {
+            q: "การจัดการสภาวะอารมณ์หลังสิ้นสุดกิจกรรมที่ใช้พลังงานสูง (Aftercare)",
+            options: [
+                { text: "ไม่มีกระบวนการพิเศษใดๆ เพียงแค่พักผ่อนตามปกติ", score: 0 },
+                { text: "ต้องการความใกล้ชิดเล็กน้อย เช่น การพูดคุยหรือการกอด", score: 1 },
+                { text: "ต้องการกระบวนการดูแลสภาพจิตใจและร่างกายอย่างตั้งใจเพื่อลดความเครียด", score: 2 },
+                { text: "ถือเป็นพิธีกรรมทางจิตวิทยาที่จำเป็นอย่างยิ่งเพื่อป้องกันภาวะอารมณ์ดิ่ง (Drop)", score: 3 }
+            ]
+        },
+        {
+            q: "ความสนใจในอุปกรณ์หรือเครื่องมือที่ออกแบบมาเพื่อการควบคุมเฉพาะทาง",
+            options: [
+                { text: "ไม่มีความสนใจและมองว่าเกินความจำเป็น", score: 0 },
+                { text: "มีความอยากรู้อยากเห็นแต่ยังไม่นำมาปฏิบัติจริง", score: 1 },
+                { text: "มีการศึกษา สะสม และนำมาประยุกต์ใช้ในพื้นที่ส่วนตัวบ้าง", score: 2 },
+                { text: "มีความเชี่ยวชาญเฉพาะด้านและใช้อุปกรณ์เหล่านี้เป็นองค์ประกอบหลัก", score: 3 }
+            ]
+        },
+        {
+            q: "คุณประเมินการผลักดันขีดจำกัดทางอารมณ์ของตนเองอย่างไร",
+            options: [
+                { text: "เลือกอยู่ในสภาวะแวดล้อมที่คาดเดาได้และมั่นคงเสมอ", score: 0 },
+                { text: "พร้อมรับประสบการณ์ใหม่หากมั่นใจว่าอยู่ในโซนที่ปลอดภัย", score: 1 },
+                { text: "ต้องการทดสอบและท้าทายขอบเขตความอดทนของตนเองอยู่บ่อยครั้ง", score: 2 },
+                { text: "มีเป้าหมายในการทำลายกำแพงความกลัวและก้าวข้ามขีดจำกัดทางจิตใจอย่างรุนแรง", score: 3 }
+            ]
+        },
+        {
+            q: "ทัศนคติต่อการลดทอนอัตตา หรือความอับอาย (Humiliation / Degradation)",
+            options: [
+                { text: "เป็นการกระทำที่บั่นทอนศักดิ์ศรีความเป็นมนุษย์และรับไม่ได้", score: 0 },
+                { text: "ยอมรับได้ในรูปแบบของวาจาหยอกล้อที่ไม่กระทบกระเทือนจิตใจ", score: 1 },
+                { text: "มองว่าเป็นกลไกทางจิตวิทยาที่ช่วยลดอีโก้และสร้างความตื่นเต้น", score: 2 },
+                { text: "เสพติดสภาวะความอัปยศหรือความต้องการที่จะทำลายอัตตาของอีกฝ่ายอย่างสมบูรณ์", score: 3 }
+            ]
+        },
+        {
+            q: "การใช้สรรพนามหรือคำเรียกที่แสดงถึงความเหนือกว่าและต่ำกว่าอย่างชัดเจน",
+            options: [
+                { text: "สร้างความรู้สึกไม่เท่าเทียมและก่อให้เกิดความไม่สบายใจ", score: 0 },
+                { text: "รู้สึกแปลกใหม่แต่ไม่มีความจำเป็นต้องใช้เป็นประจำ", score: 1 },
+                { text: "เป็นการแสดงความเคารพและการยอมรับในสถาปัตยกรรมเชิงอำนาจที่ตกลงกัน", score: 2 },
+                { text: "ถือเป็นกฎเหล็กที่ต้องปฏิบัติอย่างเคร่งครัดเพื่อตอกย้ำสถานะในทุกบริบท", score: 3 }
+            ]
+        },
+        {
+            q: "การเข้าสู่สภาวะความเปลี่ยนแปลงทางจิต (Altered State of Consciousness / Subspace)",
+            options: [
+                { text: "ไม่คุ้นเคยกับแนวคิดนี้และเชื่อว่าไม่เกี่ยวข้องกับตนเอง", score: 0 },
+                { text: "รับรู้ในเชิงทฤษฎีแต่อาจไม่เคยสัมผัสด้วยตนเองอย่างชัดเจน", score: 1 },
+                { text: "เคยสัมผัสสภาวะที่จิตใจล่องลอยหรือมีสมาธิขั้นสูงระหว่างการทำกิจกรรม", score: 2 },
+                { text: "สามารถเข้าสู่สภาวะนี้ได้ลึกซึ้งและใช้เป็นจุดมุ่งหมายหลักของการทำกิจกรรม", score: 3 }
+            ]
+        },
+        {
+            q: "ความต้องการในการแสดงสิทธิ์ความเป็นเจ้าของต่อบุคคลอื่น",
+            options: [
+                { text: "เคารพในปัจเจกบุคคลและเชื่อว่าไม่มีใครเป็นเจ้าของใคร", score: 0 },
+                { text: "มีความหวงแหนในระดับความสัมพันธ์แบบคู่รักทั่วไป", score: 1 },
+                { text: "ต้องการแสดงสัญลักษณ์ทางกายภาพหรือวาจาเพื่อประกาศความเป็นเจ้าของ", score: 2 },
+                { text: "มีมุมมองว่าอีกฝ่ายคือทรัพย์สินที่ตนมีอำนาจสิทธิ์ขาด หรือตนเองยินยอมเป็นสมบัติของอีกฝ่าย", score: 3 }
+            ]
+        },
+        {
+            q: "การรับมือกับสถานการณ์ที่เริ่มเข้าใกล้ขีดจำกัดสูงสุดในระหว่างกิจกรรม",
+            options: [
+                { text: "ยุติกิจกรรมทันทีและอาจหลีกเลี่ยงเหตุการณ์เช่นนี้ในอนาคต", score: 0 },
+                { text: "ใช้ภาษาพูดปกติเพื่อขอให้ลดระดับความเข้มข้นลง", score: 1 },
+                { text: "ใช้รหัสความปลอดภัย (Safe word) ที่ตกลงกันไว้เพื่อหยุดการกระทำโดยทันที", score: 2 },
+                { text: "มีการถอดบทเรียนทางจิตวิทยาหลังกิจกรรมเพื่อวิเคราะห์และวางแผนสำหรับครั้งต่อไป", score: 3 }
+            ]
+        },
+        {
+            q: "ความสม่ำเสมอของรูปแบบความสัมพันธ์เชิงอำนาจนี้ในชีวิตประจำวัน",
+            options: [
+                { text: "เป็นเรื่องเฉพาะพื้นที่ส่วนตัวและแยกขาดจากชีวิตประจำวันอย่างชัดเจน", score: 0 },
+                { text: "อาจมีพฤติกรรมสะท้อนออกมาเล็กน้อยตามธรรมชาติแต่ไม่ชัดเจน", score: 1 },
+                { text: "มีการกำหนดพิธีการบางอย่างมาใช้ในชีวิตจริง เช่น การขออนุญาตในเรื่องพื้นฐาน", score: 2 },
+                { text: "โครงสร้างทางอำนาจถูกนำมาปรับใช้ตลอด 24 ชั่วโมง โดยไม่มีเส้นแบ่งระหว่างกิจกรรมและชีวิตประจำวัน", score: 3 }
+            ]
+        },
+        {
+            q: "ความคิดเห็นต่อการลงโทษทางกายภาพหรือจิตวิทยาเมื่อเกิดการละเมิดกฎเกณฑ์",
+            options: [
+                { text: "ไม่เห็นด้วยกับการใช้ความรุนแรงในรูปแบบใดๆ ทั้งสิ้น", score: 0 },
+                { text: "ยอมรับการลงโทษเชิงสัญลักษณ์ที่ไม่มีผลกระทบจริงจัง", score: 1 },
+                { text: "ยินยอมรับการลงโทษตามระดับความผิดที่ตกลงกันไว้เพื่อรักษาระเบียบ", score: 2 },
+                { text: "มองว่ากระบวนการลงโทษคือหัวใจสำคัญในการธำรงไว้ซึ่งสถาบันของความสัมพันธ์แบบนี้", score: 3 }
+            ]
+        },
+        {
+            q: "จุดมุ่งหมายสูงสุดของการสร้างความสัมพันธ์ทางกายและจิตใจสำหรับคุณ",
+            options: [
+                { text: "การแสดงความรัก ความอบอุ่น และการผ่อนคลายร่วมกัน", score: 0 },
+                { text: "การแสวงหาความพึงพอใจและเปิดรับประสบการณ์ที่สนุกสนาน", score: 1 },
+                { text: "การสำรวจตัวตนเชิงลึกผ่านการแลกเปลี่ยนอำนาจและความไว้เนื้อเชื่อใจ", score: 2 },
+                { text: "การหลอมรวมทางจิตวิญญาณเพื่อไปสู่สภาวะเหนือธรรมชาติผ่านการควบคุมและการจำยอม", score: 3 }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let totalScore = 0;
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const questionNumberEl = document.getElementById('question-number');
+    const progressBar = document.getElementById('progress-bar');
+
+    function startQuiz() {
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentQuestionIndex];
+        questionNumberEl.innerText = `คำถามที่ ${currentQuestionIndex + 1} / ${questions.length}`;
+        questionTextEl.innerText = qData.q;
+        
+        // Update Progress
+        const progress = ((currentQuestionIndex) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Clear previous options
+        optionsContainer.innerHTML = '';
+
+        qData.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.onclick = () => selectOption(opt.score);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function selectOption(score) {
+        totalScore += score;
+        currentQuestionIndex++;
+
+        // Add a tiny delay for visual feedback before changing question
+        setTimeout(() => {
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }, 150);
+    }
+
+    function showResult() {
+        quizScreen.classList.remove('active');
+        resultScreen.classList.add('active');
+
+        // Calculate max score = 20 questions * 3 = 60
+        const maxScore = 60;
+        const percentage = (totalScore / maxScore) * 100;
+        
+        // Position indicator (Clamp between 2% and 98% for visual aesthetics)
+        const displayPercent = Math.max(2, Math.min(98, percentage));
+        
+        setTimeout(() => {
+            document.getElementById('result-indicator').style.left = `${displayPercent}%`;
+        }, 300);
+
+        const levelNameEl = document.getElementById('result-level-name');
+        const levelDescEl = document.getElementById('result-desc');
+
+        if (totalScore <= 10) {
+            levelNameEl.innerText = "ระดับพื้นฐาน (Pure Vanilla)";
+            levelDescEl.innerHTML = "โครงสร้างจิตวิทยาของคุณให้ความสำคัญกับความเท่าเทียม ความเรียบง่าย และความปลอดภัยสูงสุด คุณมองความสัมพันธ์เป็นพื้นที่ของการถ้อยทีถ้อยอาศัย ไม่ต้องการความซับซ้อนเชิงอำนาจหรือความเจ็บปวดใดๆ ความเป็นธรรมชาติและความโรแมนติกแบบดั้งเดิมคือสิ่งที่คุณให้คุณค่ามากที่สุด";
+        } else if (totalScore <= 25) {
+            levelNameEl.innerText = "ระดับเริ่มต้น (Light Kink / Vanilla-Plus)";
+            levelDescEl.innerHTML = "คุณมีรากฐานในแบบดั้งเดิมแต่อนุญาตให้มีความยืดหยุ่นในการทดลอง คุณเปิดรับสีสันใหม่ๆ และการหยอกล้อที่มีโครงสร้างอำนาจแฝงอยู่เล็กน้อยเพื่อความตื่นเต้นตราบใดที่ยังอยู่ในจุดที่คุณสามารถควบคุมสถานการณ์ได้ คุณให้ความสำคัญกับการสื่อสารและชอบความแปลกใหม่ที่ไม่ส่งผลกระทบต่อจิตใจลึกๆ";
+        } else if (totalScore <= 45) {
+            levelNameEl.innerText = "ระดับปานกลาง (Moderate BDSM)";
+            levelDescEl.innerHTML = "คุณมีความเข้าใจในสถาปัตยกรรมเชิงอำนาจอย่างชัดเจน คุณพึงพอใจกับการรับบทบาท (ผู้นำหรือผู้ตาม) ที่มีการตกลงกันล่วงหน้า การควบคุม ขอบเขต และข้อตกลงเป็นสิ่งที่ขาดไม่ได้สำหรับคุณ คุณสามารถประยุกต์ใช้ความเจ็บปวดหรือการจำกัดอิสรภาพเพื่อสร้างความตื่นเต้นทางจิตวิทยาได้อย่างมีสติ";
+        } else if (totalScore <= 55) {
+            levelNameEl.innerText = "ระดับลึกซึ้ง (Heavy BDSM)";
+            levelDescEl.innerHTML = "ความสัมพันธ์เชิงอำนาจเป็นองค์ประกอบหลักในความพึงพอใจของคุณ คุณต้องการโครงสร้างที่ชัดเจน การกำหนดข้อบังคับ และการยอมจำนนที่สูงกว่ามาตรฐานทั่วไป การผลักดันขีดจำกัดทางร่างกายและอารมณ์คือเป้าหมายสำคัญ คุณใช้ความเจ็บปวด กฎเกณฑ์ และสภาวะอารมณ์ที่รุนแรงเพื่อบรรลุความสงบและการเชื่อมโยงขั้นสูง";
+        } else {
+            levelNameEl.innerText = "ระดับสูงสุด (Extreme Dynamic / Edge Play)";
+            levelDescEl.innerHTML = "โครงสร้างจิตวิทยาของคุณถูกหล่อหลอมด้วยความต้องการเชิงอำนาจอย่างสมบูรณ์แบบ คุณอุทิศตนให้กับข้อตกลงที่ลึกซึ้ง (อาจถึงขั้น 24/7 Lifestyle) การทลายขีดจำกัด การทำลายอัตตา และการมอบสิทธิ์ขาดทางชีวิตคือสิ่งที่คุณเสาะหา คุณเข้าถึงสภาวะทางจิตเวชที่แปรเปลี่ยน (Subspace/Domspace) อย่างลึกซึ้งและจริงจังในทุกมิติ";
+        }
+    }
+</script>
+
+</body>
+</html>
+
+```
